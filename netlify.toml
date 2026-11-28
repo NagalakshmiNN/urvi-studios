@@ -25,6 +25,9 @@
 [functions."stock-report"]
   schedule = "30 1 * * *"
 
+[functions."health-check"]
+  schedule = "30 18 * * *"
+
 # ─── Security & Bot-Protection Headers ───────────────────────────────
 # These are applied at the CDN edge, before Next.js runs.
 
