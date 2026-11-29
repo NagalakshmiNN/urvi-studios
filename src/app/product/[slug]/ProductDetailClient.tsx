@@ -34,10 +34,12 @@ export default function ProductDetailClient({
   product,
   isLoggedIn,
   wishlisted,
+  showLowStockLabel = true,
 }: {
   product: Product;
   isLoggedIn: boolean;
   wishlisted: boolean;
+  showLowStockLabel?: boolean;
 }) {
   const router = useRouter();
   const [size, setSize] = useState(
@@ -265,13 +267,6 @@ export default function ProductDetailClient({
           {formatINR(product.price)}
           {product.compareAtPrice && <span className="strike">{formatINR(product.compareAtPrice)}</span>}
         </div>
-        <div className={`pdp-stock ${!inStock ? "out" : lowStock ? "low" : ""}`}>
-          {!inStock
-            ? `Out of stock${size ? ` in size ${size}` : ""}`
-            : lowStock
-            ? `Only ${sizeStock} left${size ? ` in size ${size}` : ""} — order soon`
-            : "In stock · Ships in 3–5 business days"}
-        </div>
         {todayViews >= 3 && (
           <div className="pdp-views">
             {todayViews} {todayViews === 1 ? "person" : "people"} viewed this today
@@ -342,6 +337,15 @@ export default function ProductDetailClient({
               );
             })}
           </div>
+          {showLowStockLabel && (
+            <div className={`pdp-stock ${!inStock ? "out" : lowStock ? "low" : ""}`}>
+              {!inStock
+                ? `Out of stock${size ? ` in size ${size}` : ""}`
+                : lowStock
+                ? `Only ${sizeStock} left${size ? ` in size ${size}` : ""} — order soon`
+                : "In stock · Ships in 3–5 business days"}
+            </div>
+          )}
         </div>
 
         <div className="qty-row">

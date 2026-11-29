@@ -8,6 +8,7 @@ import ProductCard from "@/components/ProductCard";
 import ProductDetailClient from "./ProductDetailClient";
 import ReviewForm from "@/components/ReviewForm";
 import { sanitizeDescription } from "@/lib/sanitize-description";
+import { getBoolSetting } from "@/lib/site-settings";
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -34,6 +35,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     });
     wishlisted = !!w;
   }
+
+  const showLowStockLabel = await getBoolSetting("show_low_stock_label");
 
   let hasExistingReview = false;
   if (customerId) {
@@ -72,6 +75,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           product={{ ...product, description: sanitizeDescription(product.description) }}
           isLoggedIn={!!customerId}
           wishlisted={wishlisted}
+          showLowStockLabel={showLowStockLabel}
         />
       </div>
 

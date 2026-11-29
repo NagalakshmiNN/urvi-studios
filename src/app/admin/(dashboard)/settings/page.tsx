@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { getBoolSetting, setSiteSetting } from "@/lib/site-settings";
 import ChangePasswordForm from "./ChangePasswordForm";
 import BetaBannerToggle from "./BetaBannerToggle";
+import LowStockToggle from "./LowStockToggle";
 import WarehouseManager from "./WarehouseManager";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,13 @@ async function toggleBetaBanner(enabled: boolean) {
   const adminId = await getAdminSession();
   if (!adminId) throw new Error("Not authenticated");
   await setSiteSetting("beta_banner_enabled", String(enabled));
+}
+
+async function toggleLowStockLabel(enabled: boolean) {
+  "use server";
+  const adminId = await getAdminSession();
+  if (!adminId) throw new Error("Not authenticated");
+  await setSiteSetting("show_low_stock_label", String(enabled));
 }
 
 async function saveWarehouse(data: {
@@ -91,6 +99,7 @@ export default async function AdminSettingsPage() {
   if (!admin) redirect("/admin/login");
 
   const betaBannerEnabled = await getBoolSetting("beta_banner_enabled");
+  const lowStockLabelEnabled = await getBoolSetting("show_low_stock_label");
   let allWarehouses: any[] = [];
   try {
     allWarehouses = await db.query.warehouses.findMany({ orderBy: (w, { asc }) => [asc(w.label)] });
@@ -121,6 +130,14 @@ export default async function AdminSettingsPage() {
           Show a small &ldquo;This site is in beta&rdquo; notice at the bottom of every page &mdash; storefront and admin.
         </p>
         <BetaBannerToggle initialEnabled={betaBannerEnabled} toggleAction={toggleBetaBanner} />
+      </div>
+
+      <div className="admin-card" style={{ padding: "22px 24px", maxWidth: 560, marginTop: 20 }}>
+        <h3 style={{ fontSize: 16, margin: "0 0 4px" }}>Low-stock label</h3>
+        <p style={{ fontSize: 13, color: "var(--sage)", lineHeight: 1.75, margin: "0 0 16px" }}>
+          Show &ldquo;Only X left in size Y &mdash; order soon&rdquo; on product pages when stock is low (5 or fewer).
+        </p>
+        <LowStockToggle initialEnabled={lowStockLabelEnabled} toggleAction={toggleLowStockLabel} />
       </div>
 
       <div className="admin-card" style={{ padding: "22px 24px", maxWidth: 560, marginTop: 20 }}>
