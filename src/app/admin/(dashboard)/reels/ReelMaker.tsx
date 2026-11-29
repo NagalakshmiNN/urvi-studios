@@ -112,6 +112,7 @@ export default function ReelMaker({
   const [stageVersion, setStageVersion] = useState(0);
   const [makeProgress, setMakeProgress] = useState<number | null>(null);
   const [video, setVideo] = useState<{ url: string; mb: number; name: string } | null>(null);
+  const [modelVideo, setModelVideo] = useState<{ url: string; mb: number; name: string } | null>(null);
   const [playing, setPlaying] = useState(false);
 
   // ---- brush
@@ -127,6 +128,7 @@ export default function ReelMaker({
   const undoRef = useRef<Uint8Array[]>([]);
   const composedRef = useRef<{ canvas: HTMLCanvasElement; bbox: { x0: number; y0: number; x1: number; y1: number } } | null>(null);
   const stageRef = useRef<{ canvas: HTMLCanvasElement; stage: Stage } | null>(null);
+  const fullStageRef = useRef<{ canvas: HTMLCanvasElement; stage: Stage } | null>(null);
   const strokeRef = useRef<{ pts: [number, number][]; r: number } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const playRef = useRef<number | null>(null);
@@ -141,6 +143,7 @@ export default function ReelMaker({
   // eslint-disable-next-line react-hooks/set-state-in-effect -- browser capability, only known on the client
   useEffect(() => { setSupported(canMakeVideo()); }, []);
   useEffect(() => () => { if (video) URL.revokeObjectURL(video.url); }, [video]);
+  useEffect(() => () => { if (modelVideo) URL.revokeObjectURL(modelVideo.url); }, [modelVideo]);
 
   const hasStage = stageVersion > 0;
 
@@ -159,8 +162,12 @@ export default function ReelMaker({
   const rebuildStage = useCallback((bgOverride?: string) => {
     const composed = composedRef.current;
     if (!composed) return;
-    stageRef.current = buildStage(composed.canvas, composed.bbox, sceneRef.current ? null : bgOverride ?? bgHex);
+    const bg = sceneRef.current ? null : bgOverride ?? bgHex;
+    stageRef.current = buildStage(composed.canvas, composed.bbox, bg);
     dressRef.current = sceneRef.current ? averageColour(stageRef.current.canvas) : null;
+    // Full-model stage: use the entire photo as the bounding box
+    const fullBbox = { x0: 0, y0: 0, x1: composed.canvas.width - 1, y1: composed.canvas.height - 1 };
+    fullStageRef.current = buildStage(composed.canvas, fullBbox, bg);
     setStageInfo(stageRef.current.stage);
     setStageVersion((v) => v + 1);
   }, [bgHex]);
@@ -187,7 +194,7 @@ export default function ReelMaker({
 
   const process = useCallback(async (photo: HTMLCanvasElement, remove: boolean, restore?: SavedReel) => {
     setError(null);
-    setVideo(null);
+    setVideo(null); setModelVideo(null);
     setMethod(null);
     try {
       if (remove) {
@@ -230,8 +237,9 @@ export default function ReelMaker({
       manualRef.current = null;
       composedRef.current = null;
       stageRef.current = null;
+      fullStageRef.current = null;
       setStageVersion(0);
-      setVideo(null);
+      setVideo(null); setModelVideo(null);
       setMethod(null);
       if (name) setTitle(name);
       const prod = products.find((x) => x.id === productIdRef.current);
@@ -442,7 +450,7 @@ export default function ReelMaker({
 
   function patchShot(i: number, patch: Partial<Shot>) {
     setShots((cur) => cur.map((s, j) => (j === i ? { ...s, ...patch } : s)));
-    setVideo(null);
+    setVideo(null); setModelVideo(null);
   }
 
   function setPose(i: number, which: "from" | "to", axis: 0 | 1 | 2, value: number) {
@@ -592,10 +600,11 @@ export default function ReelMaker({
 
   async function make() {
     const sr = stageRef.current;
+    const fsr = fullStageRef.current;
     if (!sr) return;
     stopPlay();
     setError(null);
-    setVideo(null);
+    setVideo(null); setModelVideo(null);
     setMakeProgress(0);
     const ac = new AbortController();
     abortRef.current = ac;
@@ -603,16 +612,34 @@ export default function ReelMaker({
       await loadFonts();
       await document.fonts.load(`500 20px "Montserrat"`).catch(() => undefined);
       const logo = await loadLogo();
-      const painter = new ReelPainter({
-        stageCanvas: sr.canvas, stage: sr.stage, shots, background: bgHex, logo, backdrop: resolveBackdrop(),
-        text: reelText(), width: 1080, height: 1920,
+      const bd = resolveBackdrop();
+      const txt = reelText();
+
+      // 1. Dress-focus reel (current behaviour)
+      const dressPainter = new ReelPainter({
+        stageCanvas: sr.canvas, stage: sr.stage, shots, background: bgHex, logo, backdrop: bd,
+        text: txt, width: 1080, height: 1920,
       });
-      const blob = await encodeReel(painter, setMakeProgress, ac.signal);
+      const dressBlob = await encodeReel(dressPainter, (p) => setMakeProgress(p * 0.5), ac.signal);
       setVideo({
-        url: URL.createObjectURL(blob),
-        mb: blob.size / 1048576,
-        name: `${slug(title || brand)}-reel.mp4`,
+        url: URL.createObjectURL(dressBlob),
+        mb: dressBlob.size / 1048576,
+        name: `${slug(title || brand)}-dress-focus.mp4`,
       });
+
+      // 2. Full-model reel (wider framing)
+      if (fsr) {
+        const modelPainter = new ReelPainter({
+          stageCanvas: fsr.canvas, stage: fsr.stage, shots, background: bgHex, logo, backdrop: bd,
+          text: txt, width: 1080, height: 1920,
+        });
+        const modelBlob = await encodeReel(modelPainter, (p) => setMakeProgress(0.5 + p * 0.5), ac.signal);
+        setModelVideo({
+          url: URL.createObjectURL(modelBlob),
+          mb: modelBlob.size / 1048576,
+          name: `${slug(title || brand)}-full-model.mp4`,
+        });
+      }
     } catch (e) {
       if (!(e instanceof DOMException && e.name === "AbortError")) {
         setError(e instanceof Error ? e.message : "The reel could not be made.");
@@ -703,14 +730,14 @@ export default function ReelMaker({
           </label>
         </div>
         <p className="field-hint">
-          That is all you need to do. The reel is made on its own in a minute or two, and nothing leaves this
+          That is all you need to do. Both reels are made on their own in a few minutes, and nothing leaves this
           browser. For the cleanest result, hang the dress against a plain wall. The first time, about 60 MB of
           cutout files download once and are then remembered.
         </p>
         {status && <div className="notice-box" style={{ marginTop: 14 }}>{status}</div>}
         {makeProgress != null && (
           <div className="notice-box" style={{ marginTop: 14 }}>
-            Making your reel… {Math.round(makeProgress * 100)}%
+            Making your reels… {Math.round(makeProgress * 100)}%
             <button type="button" className="btn-ghost" style={{ marginLeft: 14 }} onClick={() => abortRef.current?.abort()}>Cancel</button>
           </div>
         )}
@@ -718,20 +745,44 @@ export default function ReelMaker({
 
       {hasStage && (
         <section className="admin-card reel-step">
-          <h2>Your reel</h2>
+          <h2>Your reels</h2>
           {video ? (
-            <div className="reel-outputs">
-              <div className="reel-result">
-                <video src={video.url} controls playsInline className="reel-video" />
-                <p className="field-hint">
-                  {video.mb.toFixed(1)} MB · 1080×1920 · 30 seconds · no sound. Add music inside Instagram so it is licensed.
-                </p>
-                <div className="reel-actions" style={{ margin: 0 }}>
-                  <a className="btn btn-primary" href={video.url} download={video.name}>Download MP4</a>
-                  <button type="button" className="btn btn-outline" onClick={() => void downloadCover()}>Download cover image</button>
+            <div className="reel-outputs" style={{ flexDirection: "column" }}>
+              <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+                {/* Full Model reel */}
+                {modelVideo && (
+                  <div className="reel-result" style={{ flex: "1 1 280px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                      <span className="chip" style={{ background: "var(--sage, #6A7444)", color: "#fff", fontSize: "0.65rem", padding: "2px 8px" }}>New</span>
+                      <strong style={{ fontSize: "0.9rem" }}>Full Model</strong>
+                    </div>
+                    <video src={modelVideo.url} controls playsInline className="reel-video" />
+                    <p className="field-hint">
+                      {modelVideo.mb.toFixed(1)} MB · Shows the model head to toe
+                    </p>
+                    <div className="reel-actions" style={{ margin: 0 }}>
+                      <a className="btn btn-primary" href={modelVideo.url} download={modelVideo.name}>Download MP4</a>
+                      <button type="button" className="btn btn-outline" onClick={() => void downloadCover()}>Download cover</button>
+                    </div>
+                  </div>
+                )}
+                {/* Dress Focus reel */}
+                <div className="reel-result" style={{ flex: "1 1 280px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                    <span className="chip" style={{ background: "var(--gold, #A98238)", color: "#fff", fontSize: "0.65rem", padding: "2px 8px" }}>Original</span>
+                    <strong style={{ fontSize: "0.9rem" }}>Dress Focus</strong>
+                  </div>
+                  <video src={video.url} controls playsInline className="reel-video" />
+                  <p className="field-hint">
+                    {video.mb.toFixed(1)} MB · Tight framing on the dress
+                  </p>
+                  <div className="reel-actions" style={{ margin: 0 }}>
+                    <a className="btn btn-primary" href={video.url} download={video.name}>Download MP4</a>
+                    <button type="button" className="btn btn-outline" onClick={() => void downloadCover()}>Download cover</button>
+                  </div>
                 </div>
               </div>
-              <div style={{ flex: "1 1 320px" }}>
+              <div style={{ flex: "1 1 320px", marginTop: 16 }}>
                 <span className="field-label">Instagram caption (draft)</span>
                 <textarea className="reel-caption" value={caption} onChange={(e) => setCaption(e.target.value)} rows={12} aria-label="Instagram caption" />
                 <div className="reel-actions">
@@ -743,7 +794,7 @@ export default function ReelMaker({
             </div>
           ) : (
             <p className="field-hint" style={{ margin: 0 }}>
-              {makeProgress != null ? "Almost there…" : "The reel will appear here."}
+              {makeProgress != null ? "Almost there…" : "The reels will appear here."}
             </p>
           )}
         </section>
@@ -883,7 +934,7 @@ export default function ReelMaker({
                     ))}
                   </div>
                 ))}
-                <button type="button" className="btn-ghost" onClick={() => { setShots(defaultShots()); setVideo(null); }}>
+                <button type="button" className="btn-ghost" onClick={() => { setShots(defaultShots()); setVideo(null); setModelVideo(null); }}>
                   Reset all shots
                 </button>
               </div>
@@ -905,21 +956,21 @@ export default function ReelMaker({
           <div className="reel-row">
             <label className="reel-field">
               <span className="field-label">Product name (end card)</span>
-              <input type="text" value={title} onChange={(e) => { setTitle(e.target.value); setVideo(null); }} maxLength={60} />
+              <input type="text" value={title} onChange={(e) => { setTitle(e.target.value); setVideo(null); setModelVideo(null); }} maxLength={60} />
             </label>
             <label className="reel-field">
               <span className="field-label">Tagline (optional)</span>
-              <input type="text" value={tagline} onChange={(e) => { setTagline(e.target.value); setVideo(null); }} maxLength={60} />
+              <input type="text" value={tagline} onChange={(e) => { setTagline(e.target.value); setVideo(null); setModelVideo(null); }} maxLength={60} />
             </label>
             <label className="reel-field">
               <span className="field-label">Contact lines, last screen (one per line)</span>
               <textarea value={contact} rows={3} maxLength={160} style={{ width: "100%", font: "inherit" }}
-                onChange={(e) => { setContact(e.target.value); setVideo(null); }} />
+                onChange={(e) => { setContact(e.target.value); setVideo(null); setModelVideo(null); }} />
             </label>
           </div>
           <label className="reel-field" style={{ marginTop: 14, maxWidth: 560 }}>
             <span className="field-label">Details line on the end card (price, sizes, fabric)</span>
-            <input type="text" value={details} onChange={(e) => { setDetails(e.target.value); setVideo(null); }} maxLength={70}
+            <input type="text" value={details} onChange={(e) => { setDetails(e.target.value); setVideo(null); setModelVideo(null); }} maxLength={70}
               placeholder="e.g. ₹1,499 · Sizes S, M, L · Cotton" />
             <span className="field-hint" style={{ margin: 0 }}>
               Filled in from the product. Change it, or empty it to leave it off.
