@@ -13,6 +13,7 @@ type NotifyLine = { productName: string; sku: string; size: string; color: strin
 
 type NotifyOrder = {
   orderNumber: string;
+  createdAt?: Date;
   customerName: string;
   customerPhone: string;
   customerEmail: string;
@@ -38,6 +39,19 @@ function discountSummary(order: NotifyOrder): string {
 `;
 }
 
+/** Format date+time in IST for email messages */
+function formatDateTimeIST(d: Date): string {
+  return d.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  }).replace(/\s+/g, " ") + " IST";
+}
+
 export async function sendOrderNotification(order: NotifyOrder, lines: NotifyLine[]) {
   const itemLines = lines
     .map((l) => `• ${l.productName} [ID: ${l.sku || "—"}] (${l.size}, ${l.color}) x${l.qty} — ${formatINR(l.price * l.qty)}`)
@@ -52,8 +66,10 @@ export async function sendOrderNotification(order: NotifyOrder, lines: NotifyLin
 
   const address = [order.addressLine1, order.city, order.state, order.pincode].filter(Boolean).join(", ") || "No address on file yet";
 
+  const placedLine = order.createdAt ? `Placed on: ${formatDateTimeIST(order.createdAt)}\n` : "";
+
   const text =
-    `New order ${order.orderNumber}\n\n${itemLines}\n\n${discountSummary(order)}Total: ${formatINR(order.total)}\n${paidLine}\n\n` +
+    `New order ${order.orderNumber}\n${placedLine}\n${itemLines}\n\n${discountSummary(order)}Total: ${formatINR(order.total)}\n${paidLine}\n\n` +
     `Customer: ${order.customerName}\nPhone: ${order.customerPhone}\nEmail: ${order.customerEmail || "—"}\n` +
     `Address: ${address}\n\n` +
     `View in admin: https://urvi-studios.netlify.app/admin/orders/${order.orderNumber}`;
@@ -96,7 +112,7 @@ export async function sendCustomerOrderConfirmation(order: NotifyOrder, lines: N
     : "";
 
   const text =
-    `Hi ${order.customerName},\n\nThanks for shopping with Urvi Studios! We've received your order ${order.orderNumber}.\n\n` +
+    `Hi ${order.customerName},\n\nThanks for shopping with Urvi Studios! We've received your order ${order.orderNumber}.\n${order.createdAt ? "Order placed on: " + formatDateTimeIST(order.createdAt) + "\n" : ""}\n` +
     `${itemLines}\n\n${discountSummary(order)}Total: ${formatINR(order.total)}\n\n${deliveryLine}\n` +
     accountNote +
     `\n${nextStepsLine}\n\n` +

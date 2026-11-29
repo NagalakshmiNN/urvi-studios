@@ -84,6 +84,19 @@ function formatDate(d: Date): string {
   });
 }
 
+/** Date + time in IST, e.g. "29 Nov 2026, 3:45 PM IST" */
+function formatDateTime(d: Date): string {
+  return d.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  }).replace(/\s+/g, " ") + " IST";
+}
+
 function formatPhone(raw: string): string {
   // "919180181526" → "+91 91801 81526"
   if (raw.startsWith("91") && raw.length === 12) {
@@ -202,7 +215,7 @@ export function generateInvoicePdf(order: InvoiceOrder, items: InvoiceItem[]): B
 
   const orderDetails: [string, string][] = [
     ["Order No:", order.orderNumber],
-    ["Date:", formatDate(order.createdAt)],
+    ["Date:", formatDateTime(order.createdAt)],
     ["Invoice No:", "INV-" + order.orderNumber],
   ];
 

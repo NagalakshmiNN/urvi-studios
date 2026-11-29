@@ -258,9 +258,9 @@ export async function confirmPaidOrder(opts: {
     price: l.price,
   }));
 
-  await sendOrderNotification({ ...order, paymentStatus: "PAID" }, notifyLines);
+  await sendOrderNotification({ ...order, paymentStatus: "PAID", createdAt: order.createdAt }, notifyLines);
   await sendCustomerOrderConfirmation(
-    { ...order, paymentStatus: "PAID" },
+    { ...order, paymentStatus: "PAID", createdAt: order.createdAt },
     notifyLines,
     payload.newAccountEmail ? { newAccountEmail: payload.newAccountEmail } : undefined
   );
@@ -280,6 +280,7 @@ export async function confirmPaidOrder(opts: {
     customerPhone: order.customerPhone,
     total: order.total,
     paymentStatus: 'PAID',
+    placedAt: order.createdAt,
     items: notifyLines.map((l) => ({ productName: l.productName, size: l.size, qty: l.qty })),
   }).catch(() => {});
 
@@ -331,6 +332,7 @@ async function deductStockAndNotify(
     customerPhone: order.customerPhone,
     total: order.total,
     paymentStatus: 'PAID',
+    placedAt: new Date(),
     items: items.map((i) => ({ productName: i.productName, size: i.size, qty: i.qty })),
   }).catch(() => {});
 

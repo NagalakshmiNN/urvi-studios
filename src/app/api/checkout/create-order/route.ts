@@ -163,9 +163,9 @@ export async function POST(request: Request) {
     }));
 
     const notifyLines = pricing.lines.map((l) => ({ productName: l.productName, sku: l.sku, size: l.size, color: l.color, qty: l.qty, price: l.price }));
-    await sendOrderNotification({ ...order, paymentMethod: "whatsapp_cod", paymentStatus: "PENDING" }, notifyLines);
+    await sendOrderNotification({ ...order, paymentMethod: "whatsapp_cod", paymentStatus: "PENDING", createdAt: order.createdAt }, notifyLines);
     await sendCustomerOrderConfirmation(
-      { ...order, paymentMethod: "whatsapp_cod", paymentStatus: "PENDING" },
+      { ...order, paymentMethod: "whatsapp_cod", paymentStatus: "PENDING", createdAt: order.createdAt },
       notifyLines,
       newAccountEmail ? { newAccountEmail } : undefined
     );
@@ -186,6 +186,7 @@ export async function POST(request: Request) {
       total: pricing.total,
       paymentMethod: "WhatsApp/COD",
       paymentStatus: "PENDING",
+      placedAt: order.createdAt,
       items: notifyLines.map((l) => ({ productName: l.productName, size: l.size, qty: l.qty })),
     }).catch(() => {});
     return NextResponse.json({ configured: false, orderNumber, whatsappUrls, accountCreated: Boolean(newAccountEmail), customerEmail: order.customerEmail });

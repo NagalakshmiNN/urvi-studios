@@ -84,7 +84,21 @@ interface OrderSummary {
   total: number; // in paise
   paymentMethod?: string;
   paymentStatus?: string;
+  placedAt?: Date;
   items?: Array<{ productName: string; size: string; qty: number }>;
+}
+
+/** Format date+time in IST for Telegram messages */
+function formatDateTimeIST(d: Date): string {
+  return d.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  }).replace(/\s+/g, " ") + " IST";
 }
 
 function formatINR(paise: number): string {
@@ -107,6 +121,9 @@ export function sendNewOrderAlert(order: OrderSummary): Promise<TelegramResult> 
     `Customer: ${order.customerName}`,
     `Phone: ${order.customerPhone}`,
   ];
+  if (order.placedAt) {
+    lines.push(`🕒 Placed: ${formatDateTimeIST(order.placedAt)}`);
+  }
   const items = itemLines(order.items);
   if (items) lines.push(``, items);
   lines.push(
