@@ -423,7 +423,8 @@ p { line-height: 1.7; color: var(--earth); }
 .mood-card p { font-size: 12px; margin: 0; color: var(--sage); }
 
 /* ---------------- Product grid ---------------- */
-.filter-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 42px; }
+.filter-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; }
+#product-search:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(169,130,56,0.12); }
 .chip {
   padding: 9px 20px; border: 1px solid var(--line); border-radius: 20px;
   font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--earth); background: transparent;

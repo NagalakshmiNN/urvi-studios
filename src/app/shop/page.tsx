@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { getCustomerSession } from "@/lib/auth";
 import Link from "next/link";
 import RefineFilters from "@/components/RefineFilters";
+import ProductSearch from "@/components/ProductSearch";
 import { buildColorFamilyOptions, expandColorSelection } from "@/lib/color-families";
 import { FABRIC_TYPES } from "@/lib/fabric-types";
 
@@ -43,9 +44,9 @@ const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "Free Size"]
 export default async function ShopPage({
   searchParams,
 }: {
-  searchParams: Promise<{ cat?: string; sub?: string; sort?: string; fabric?: string; color?: string; size?: string; }>;
+  searchParams: Promise<{ cat?: string; sub?: string; sort?: string; fabric?: string; color?: string; size?: string; q?: string; }>;
 }) {
-  const { cat = "all", sub = "all", sort = "newest", fabric, color, size } = await searchParams;
+  const { cat = "all", sub = "all", sort = "newest", fabric, color, size, q } = await searchParams;
   const fabricSel = parseMulti(fabric);
   const colorSel = parseMulti(color);
   const sizeSel = parseMulti(size);
@@ -101,6 +102,10 @@ export default async function ShopPage({
   if (colorSel.length) products = products.filter((p) => p.colors.some((c) => expandedColorNames.some((en) => en.toLowerCase() === c.name.toLowerCase())));
   if (sizeSel.length) products = products.filter((p) => p.sizes.some((s) => sizeSel.includes(s.label)));
 
+  // Name search — case-insensitive substring match
+  const searchTerm = (q ?? "").trim().toLowerCase();
+  if (searchTerm) products = products.filter((p) => p.name.toLowerCase().includes(searchTerm));
+
   if (sort === "price-asc") products = [...products].sort((a, b) => a.price - b.price);
   else if (sort === "price-desc") products = [...products].sort((a, b) => b.price - a.price);
   else products = [...products].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
@@ -123,6 +128,7 @@ export default async function ShopPage({
     if (fabricSel.length) p.set("fabric", fabricSel.join(FILTER_SEP));
     if (colorSel.length) p.set("color", colorSel.join(FILTER_SEP));
     if (sizeSel.length) p.set("size", sizeSel.join(FILTER_SEP));
+    if (searchTerm) p.set("q", searchTerm);
 
     return p;
   }
@@ -210,6 +216,8 @@ export default async function ShopPage({
               ))}
             </div>
           )}
+
+          <ProductSearch />
 
           {(fabricOptions.length > 0 || colorFamilies.length > 0 || sizeOptions.length > 0) && (
             <RefineFilters activeCount={sizeSel.length + colorSel.length + fabricSel.length}>
