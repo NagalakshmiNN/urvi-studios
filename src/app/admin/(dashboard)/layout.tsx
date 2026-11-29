@@ -27,6 +27,7 @@ const NAV = [
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/analytics", label: "Analytics" },
   { href: "/admin/data-export", label: "Data Export" },
+  { href: "/admin/toggles", label: "Feature Toggles" },
   { href: "/admin/settings", label: "Settings" },
 ];
 
