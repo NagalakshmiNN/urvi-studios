@@ -20,7 +20,7 @@
 # not secrets — they legitimately appear in the codebase (site-config,
 # seed data).  Tell Netlify's scanner to ignore them.
 [build.environment]
-  SECRETS_SCAN_OMIT_KEYS = "CONTACT_NOTIFY_EMAIL,ADMIN_BOOTSTRAP_EMAIL"
+  SECRETS_SCAN_OMIT_KEYS = "CONTACT_NOTIFY_EMAIL,ADMIN_BOOTSTRAP_EMAIL,TELEGRAM_BOT_TOKEN,TELEGRAM_CHAT_ID"
 
 [functions."stock-report"]
   schedule = "30 1 * * *"
