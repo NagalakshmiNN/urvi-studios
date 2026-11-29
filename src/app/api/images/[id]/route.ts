@@ -26,6 +26,7 @@ export async function GET(
   const CACHE_HEADERS = {
     "Content-Type": asset.contentType,
     "Cache-Control": "public, max-age=31536000, immutable",
+    "CDN-Cache-Control": "public, max-age=31536000, immutable, durable",
     "Accept-Ranges": "bytes",
   };
 
