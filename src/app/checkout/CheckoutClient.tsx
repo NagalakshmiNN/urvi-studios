@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { CartLine, getCart, clearCart, updateQty, removeFromCart, lineKeyOf, formatINR } from "@/lib/cart";
+import { CITIES_BY_STATE } from "@/lib/indian-cities";
 import { FREE_SHIPPING_THRESHOLD, POLICY_LINE, STANDARD_SHIPPING_FEE } from "@/lib/shipping";
 import { calculateGst } from "@/lib/gst";
 
@@ -25,6 +26,8 @@ async function waitForRazorpay(timeoutMs = 5000): Promise<boolean> {
   }
   return typeof (window as unknown as { Razorpay?: unknown }).Razorpay !== "undefined";
 }
+
+const STATES = Object.keys(CITIES_BY_STATE).sort();
 
 export default function CheckoutClient({
   prefill,
@@ -155,7 +158,9 @@ export default function CheckoutClient({
       name: String(fd.get("name") || ""),
       email: String(fd.get("email") || ""),
       phone: String(fd.get("phone") || ""),
-      address: String(fd.get("address") || ""),
+      address: [String(fd.get("address") || ""), String(fd.get("landmark") || "").trim() && `Landmark: ${String(fd.get("landmark")).trim()}`]
+        .filter(Boolean)
+        .join(", "),
       city: String(fd.get("city") || ""),
       state: String(fd.get("state") || ""),
       pincode: String(fd.get("pincode") || ""),
@@ -380,14 +385,21 @@ export default function CheckoutClient({
                 <label>Address</label>
                 <input type="text" name="address" required placeholder="House no, street, area" />
               </div>
+              <div className="form-group">
+                <label>Landmark (optional)</label>
+                <input type="text" name="landmark" placeholder="Near…" />
+              </div>
+              <div className="form-group">
+                <label>State</label>
+                <select name="state" required defaultValue="">
+                  <option value="" disabled>Select state</option>
+                  {STATES.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
               <div className="form-row">
                 <div className="form-group">
                   <label>City</label>
                   <input type="text" name="city" required />
-                </div>
-                <div className="form-group">
-                  <label>State</label>
-                  <input type="text" name="state" required />
                 </div>
                 <div className="form-group">
                   <label>Pincode</label>
@@ -457,6 +469,9 @@ export default function CheckoutClient({
             </p>
           )}
 
+          <p className="promo-note">
+            Pay by UPI or card.{fulfilment === "delivery" && " Usually dispatched in 2–3 business days, then 5–8 business days to arrive."}
+          </p>
           <p className="promo-note">{POLICY_LINE}</p>
 
           {error && <div className="notice-box error" style={{ marginTop: 14 }}>{error}</div>}

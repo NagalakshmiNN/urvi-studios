@@ -10,6 +10,16 @@ import ReviewForm from "@/components/ReviewForm";
 import { sanitizeDescription } from "@/lib/sanitize-description";
 import { getBoolSetting } from "@/lib/site-settings";
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const product = await db.query.products.findFirst({ where: (p, { eq }) => eq(p.slug, slug) });
+  if (!product) return {};
+  return {
+    title: product.name,
+    description: `${product.name} at ₹${product.price.toLocaleString("en-IN")}. Delivery across India, prepaid only.`,
+  };
+}
+
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const customerId = await getCustomerSession();

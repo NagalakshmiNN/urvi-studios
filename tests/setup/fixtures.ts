@@ -83,7 +83,7 @@ export async function fillCheckoutForm(page: Page, details: ShippingDetails) {
   await page.fill('input[name="phone"]', details.phone ?? "9876500123");
   await page.fill('input[name="address"]', details.address ?? "12 Test Lane, Indiranagar");
   await page.fill('input[name="city"]', details.city ?? "Bengaluru");
-  await page.fill('input[name="state"]', details.state ?? "Karnataka");
+  await page.selectOption('select[name="state"]', details.state ?? "Karnataka");
   await page.fill('input[name="pincode"]', details.pincode ?? "560001");
   if (details.notes) await page.fill('textarea[name="notes"]', details.notes);
 }

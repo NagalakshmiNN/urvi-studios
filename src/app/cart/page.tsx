@@ -3,6 +3,11 @@ import SiteFooter from "@/components/SiteFooter";
 import CartClient from "./CartClient";
 import { getCustomerSession } from "@/lib/auth";
 
+export const metadata = {
+  title: "Your bag",
+  description: "Review the pieces in your bag.",
+};
+
 export default async function CartPage() {
   const customerId = await getCustomerSession();
   return (

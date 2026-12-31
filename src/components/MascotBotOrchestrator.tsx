@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import MascotWalker from "./MascotWalker";
 import UrviBotWidget from "./UrviBotWidget";
 
@@ -26,6 +27,12 @@ const STORAGE_KEY = "urvi-hide-mascots";
 export default function MascotBotOrchestrator({ imageA, imageB, messages }: OrchestratorProps) {
   const [walkersFinished, setWalkersFinished] = useState(false);
   const [hidden, setHidden] = useState(true); // start hidden, check localStorage in useEffect
+
+  // Shopping pages keep photos, prices and buttons clear: no walkers there,
+  // and no floating button at all while she is paying.
+  const pathname = usePathname() ?? "";
+  const isShopping = /^\/(shop|product|cart|checkout|style)(\/|$)/.test(pathname);
+  const isPaying = /^\/(cart|checkout)(\/|$)/.test(pathname);
 
   // Check persistent preference on mount (client-side only)
   useEffect(() => {
@@ -59,6 +66,8 @@ export default function MascotBotOrchestrator({ imageA, imageB, messages }: Orch
     setHidden(false);
     setWalkersFinished(true); // skip walkers, go straight to bot
   }, []);
+
+  if (isPaying) return null;
 
   // If visitor chose to hide permanently, show a tiny revival button
   if (hidden) {
@@ -96,7 +105,7 @@ export default function MascotBotOrchestrator({ imageA, imageB, messages }: Orch
 
   return (
     <>
-      {!walkersFinished && (
+      {!walkersFinished && !isShopping && (
         <MascotWalker
           imageA={imageA}
           imageB={imageB}
@@ -107,7 +116,7 @@ export default function MascotBotOrchestrator({ imageA, imageB, messages }: Orch
       <UrviBotWidget
         imageA={imageA}
         imageB={imageB}
-        visible={walkersFinished}
+        visible={walkersFinished || isShopping}
         onHidePermanently={handleHidePermanently}
       />
     </>

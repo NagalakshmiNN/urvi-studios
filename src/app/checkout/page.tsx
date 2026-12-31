@@ -5,6 +5,11 @@ import { getCustomerSession } from "@/lib/auth";
 import { db, schema } from "@/db";
 import { eq } from "drizzle-orm";
 
+export const metadata = {
+  title: "Checkout",
+  description: "Pay securely by UPI or card. Delivery across India.",
+};
+
 export default async function CheckoutPage() {
   const customerId = await getCustomerSession();
   // An account is no longer required up front — a logged-out visitor can

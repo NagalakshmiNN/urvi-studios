@@ -255,11 +255,18 @@ export default function UrviBotWidget({ imageA, imageB, visible, onHidePermanent
   /* ─── Render ─── */
   return (
     <>
+      {/* On a phone the button shrinks to one small face with no label. */}
+      <style>{`@media (max-width: 768px) {
+        .urvi-bot-label, .urvi-bot-second { display: none !important; }
+        .urvi-bot-fab { bottom: 12px !important; right: 12px !important; }
+        .urvi-bot-fab img { width: 40px !important; height: 40px !important; }
+      }`}</style>
       {/* Floating button */}
       {fabVisible && !open && (
         <button
           onClick={handleOpen}
           aria-label="Open shopping assistant"
+          className="urvi-bot-fab"
           style={{
             position: "fixed",
             bottom: 24,
@@ -280,6 +287,7 @@ export default function UrviBotWidget({ imageA, imageB, visible, onHidePermanent
         >
           {/* Speech label */}
           <span
+            className="urvi-bot-label"
             style={{
               position: "absolute",
               bottom: 60,
@@ -316,6 +324,7 @@ export default function UrviBotWidget({ imageA, imageB, visible, onHidePermanent
           </span>
           {/* Mascot B */}
           <img
+            className="urvi-bot-second"
             src={imageB}
             alt="Shristi"
             style={{

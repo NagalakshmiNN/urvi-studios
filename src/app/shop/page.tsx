@@ -41,6 +41,23 @@ function parseMulti(v?: string): string[] {
 
 const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "Free Size"];
 
+// The sheet spells one size several ways; the filter shows each once.
+function sizeName(label: string): string {
+  const s = label.trim().replace(/\s+/g, " ").toUpperCase();
+  if (s === "FREE SIZE") return "Free Size";
+  if (s === "XXXL") return "3XL";
+  return s;
+}
+
+// Some products were saved with a hex code where the colour name belongs.
+const HEX_NAMES: Record<string, string> = { "#000000": "Black", "#800020": "Maroon" };
+const colourName = (name: string) => HEX_NAMES[name.trim().toLowerCase()] ?? name;
+
+export const metadata = {
+  title: "Shop women's kurtas, sets and tops",
+  description: "Everyday, office and occasion wear for women. Delivery across India, prepaid only.",
+};
+
 export default async function ShopPage({
   searchParams,
 }: {
@@ -82,13 +99,13 @@ export default async function ShopPage({
     products.some((p) => p.fabricTags && p.fabricTags.split("|").includes(ft))
   );
   const individualColors = products.reduce((map, p) => {
-    for (const c of p.colors) if (!map.has(c.name)) map.set(c.name, c.hex);
+    for (const c of p.colors) if (!map.has(colourName(c.name))) map.set(colourName(c.name), c.hex);
     return map;
   }, new Map<string, string>());
   const colorFamilies = buildColorFamilyOptions(individualColors);
   // Expand selected family keys into individual color names for filtering
   const expandedColorNames = expandColorSelection(colorSel);
-  const sizeOptions = Array.from(new Set(products.flatMap((p) => p.sizes.map((s) => s.label)))).sort((a, b) => {
+  const sizeOptions = Array.from(new Set(products.flatMap((p) => p.sizes.map((s) => sizeName(s.label))))).sort((a, b) => {
     const ai = SIZE_ORDER.indexOf(a);
     const bi = SIZE_ORDER.indexOf(b);
     if (ai !== -1 && bi !== -1) return ai - bi;
@@ -99,8 +116,8 @@ export default async function ShopPage({
 
 
   if (fabricSel.length) products = products.filter((p) => p.fabricTags ? fabricSel.some((f) => p.fabricTags!.split("|").includes(f)) : false);
-  if (colorSel.length) products = products.filter((p) => p.colors.some((c) => expandedColorNames.some((en) => en.toLowerCase() === c.name.toLowerCase())));
-  if (sizeSel.length) products = products.filter((p) => p.sizes.some((s) => sizeSel.includes(s.label)));
+  if (colorSel.length) products = products.filter((p) => p.colors.some((c) => expandedColorNames.some((en) => en.toLowerCase() === colourName(c.name).toLowerCase())));
+  if (sizeSel.length) products = products.filter((p) => p.sizes.some((s) => sizeSel.includes(sizeName(s.label))));
 
   // Name search — case-insensitive substring match
   const searchTerm = (q ?? "").trim().toLowerCase();

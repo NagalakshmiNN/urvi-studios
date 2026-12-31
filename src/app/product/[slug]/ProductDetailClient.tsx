@@ -1,6 +1,6 @@
 "use client";
 
-import { POLICY_LINE } from "@/lib/shipping";
+import { FREE_SHIPPING_THRESHOLD, POLICY_LINE, STANDARD_SHIPPING_FEE } from "@/lib/shipping";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { formatINR } from "@/lib/format";
@@ -268,6 +268,11 @@ export default function ProductDetailClient({
           {formatINR(product.price)}
           {product.compareAtPrice && <span className="strike">{formatINR(product.compareAtPrice)}</span>}
         </div>
+        <p className="promo-note">
+          Inclusive of all taxes · {product.price > FREE_SHIPPING_THRESHOLD ? "Free delivery" : `${formatINR(STANDARD_SHIPPING_FEE)} delivery`}
+          <br />
+          Usually dispatched in 2–3 business days, then 5–8 business days to arrive.
+        </p>
         {todayViews >= 3 && (
           <div className="pdp-views">
             {todayViews} {todayViews === 1 ? "person" : "people"} viewed this today

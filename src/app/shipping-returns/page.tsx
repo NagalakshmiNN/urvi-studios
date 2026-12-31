@@ -5,6 +5,11 @@ import { FREE_SHIP_THRESHOLD } from "@/lib/order-pricing";
 import { POLICY_LINE, STANDARD_SHIPPING_FEE } from "@/lib/shipping";
 import { SITE } from "@/lib/site-config";
 
+export const metadata = {
+  title: "Shipping and returns",
+  description: "Delivery across India, 3-day returns and 7-day size exchange.",
+};
+
 export default function ShippingReturnsPage() {
   return (
     <>
