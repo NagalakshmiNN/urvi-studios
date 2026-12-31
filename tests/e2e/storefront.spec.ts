@@ -85,7 +85,7 @@ test.describe("home page", () => {
     // The free-delivery figure is the shared FREE_SHIP_THRESHOLD, not a
     // number typed into the page — if the threshold moves, this moves.
     await expect(strip).toContainText("₹5,000");
-    await expect(strip).toContainText("XS to 4XL");
+    await expect(strip).toContainText("S to XXL");
   });
 
   test("does not scroll sideways on a phone", async ({ page }) => {

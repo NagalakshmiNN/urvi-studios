@@ -1,5 +1,6 @@
 "use client";
 
+import { POLICY_LINE } from "@/lib/shipping";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { formatINR } from "@/lib/format";
@@ -382,6 +383,7 @@ export default function ProductDetailClient({
           <span className="t">✓ Secure checkout</span>
           <span className="t">✓ Made across India</span>
         </div>
+        <p className="promo-note">{POLICY_LINE}</p>
 
         <dl className="pdp-meta">
           {product.styleNotes && (
@@ -411,7 +413,7 @@ export default function ProductDetailClient({
           <dt>Fabric &amp; Care</dt>
           <dd>{product.fabric}. Dry clean recommended for festive pieces; gentle machine wash for everyday cotton.</dd>
           <dt>Delivery</dt>
-          <dd>We deliver across India. Free delivery on orders above ₹5,000 — below that, delivery charges are additional and confirmed based on your location. Cash on delivery available in select pincodes.</dd>
+          <dd>We deliver across India. Free delivery on orders above ₹5,000 — below that, a ₹99 delivery charge applies.</dd>
         </dl>
       </div>
     </div>

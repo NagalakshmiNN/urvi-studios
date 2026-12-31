@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CartLine, getCart, updateQty, removeFromCart, lineKeyOf, onCartChange, formatINR } from "@/lib/cart";
-import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE } from "@/lib/shipping";
+import { FREE_SHIPPING_THRESHOLD, POLICY_LINE, STANDARD_SHIPPING_FEE } from "@/lib/shipping";
 import { calculateGst } from "@/lib/gst";
 
 const FREE_SHIP_THRESHOLD = FREE_SHIPPING_THRESHOLD;
@@ -98,6 +98,7 @@ export default function CartClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           </p>
         )}
         <p className="promo-note">Coupon codes applied at checkout.</p>
+        <p className="promo-note">{POLICY_LINE}</p>
       </aside>
     </div>
   );

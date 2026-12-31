@@ -21,3 +21,7 @@ export function getFreeShippingCoupon(): string | null {
 export function freeShippingNote(): string {
   return `Free delivery on orders above ₹${FREE_SHIPPING_THRESHOLD.toLocaleString("en-IN")}. We deliver across India.`;
 }
+
+/** The shop's policy in one line, shown wherever a customer is deciding to buy. */
+export const POLICY_LINE =
+  "Delivery across India · Prepaid only, no COD · Returns within 3 days of delivery · Size exchange within 7 days";

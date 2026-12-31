@@ -44,8 +44,8 @@ export default function TermsPage() {
             <h4>Prices</h4>
             <p>
               Every price shown is in Indian Rupees and <strong>includes GST</strong>. There is no tax added at
-              checkout. Delivery is free on orders above {formatINR(FREE_SHIP_THRESHOLD)}; below that a delivery
-              charge applies and is confirmed with you before dispatch.
+              checkout. Delivery is free on orders above {formatINR(FREE_SHIP_THRESHOLD)}; below that a ₹99 delivery
+              charge applies, shown before you pay. We are prepaid only; there is no cash on delivery.
             </p>
             <p>
               We may change prices at any time, but never after you have placed an order — what you paid is what you
@@ -99,7 +99,7 @@ export default function TermsPage() {
             <h4>Cancellations, exchanges and refunds</h4>
             <p>
               The full terms are on our <Link href="/shipping-returns">Shipping &amp; Returns</Link> page. In short:
-              cancel before dispatch and you are refunded in full; size exchanges within 7 days of delivery on
+              cancel before dispatch and you are refunded in full; returns within 3 days of delivery and size exchanges within 7 days, on
               unworn, unwashed pieces with tags intact; anything damaged or not as described, tell us within 48 hours
               with photographs and we will replace, exchange or refund it.
             </p>

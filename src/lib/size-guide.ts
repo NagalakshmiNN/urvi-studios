@@ -19,14 +19,11 @@ export type SizeRow = {
 };
 
 export const SIZE_CHART: SizeRow[] = [
-  { label: "XS", bust: "32", waist: "26", hip: "35" },
   { label: "S", bust: "34", waist: "28", hip: "37" },
   { label: "M", bust: "36", waist: "30", hip: "39" },
   { label: "L", bust: "38", waist: "32", hip: "41" },
   { label: "XL", bust: "40", waist: "34", hip: "43" },
   { label: "XXL", bust: "42", waist: "36", hip: "45" },
-  { label: "3XL", bust: "44", waist: "38", hip: "47" },
-  { label: "4XL", bust: "46", waist: "40", hip: "49" },
 ];
 
 /** Shown under the chart, in the shop's own voice. */

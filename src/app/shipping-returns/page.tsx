@@ -2,7 +2,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { formatINR } from "@/lib/format";
 import { FREE_SHIP_THRESHOLD } from "@/lib/order-pricing";
-import { STANDARD_SHIPPING_FEE } from "@/lib/shipping";
+import { POLICY_LINE, STANDARD_SHIPPING_FEE } from "@/lib/shipping";
 import { SITE } from "@/lib/site-config";
 
 export default function ShippingReturnsPage() {
@@ -45,6 +45,11 @@ export default function ShippingReturnsPage() {
           </div>
           <div className="contact-card">
             <h4>Exchanges &amp; Returns</h4>
+            <p style={{ fontWeight: 600 }}>{POLICY_LINE}</p>
+            <p>
+              You can return a piece within 3 days of delivery, provided it is unworn, unwashed, and with tags
+              intact.
+            </p>
             <p>
               Since every piece is sourced in small batches, we offer size exchanges within 7 days of delivery,
               subject to the piece being unworn, unwashed, and with tags intact. Reach out to us on WhatsApp with
@@ -59,7 +64,7 @@ export default function ShippingReturnsPage() {
             </p>
             <p>
               <strong>After dispatch:</strong> we cannot cancel a parcel that is already on its way, but if a piece
-              does not fit, the size exchange above applies.
+              does not fit, the returns and size exchange terms above apply.
             </p>
             <p>
               <strong>If we cancel:</strong> occasionally a size sells out between your order and our packing it. We

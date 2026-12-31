@@ -309,11 +309,11 @@ export default async function HomePage() {
           <div className="assurance-grid">
             <div className="assurance-item">
               <h4>Exchange within 7 days</h4>
-              <p>Wrong size, wrong call — send it back and we&apos;ll swap it.</p>
+              <p>Wrong size? We&apos;ll swap it. Returns within 3 days of delivery.</p>
             </div>
             <div className="assurance-item">
               <h4>Free delivery above {formatINR(FREE_SHIP_THRESHOLD)}</h4>
-              <p>Delivered across India. Below that, charges are confirmed by your pincode.</p>
+              <p>Delivered across India. Below that, delivery is ₹99. Prepaid only, no COD.</p>
             </div>
             <div className="assurance-item">
               <h4>{SIZE_CHART[0].label} to {SIZE_CHART[SIZE_CHART.length - 1].label}</h4>

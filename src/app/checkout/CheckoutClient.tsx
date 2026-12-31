@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Script from "next/script";
 import { useRouter } from "next/navigation";
 import { CartLine, getCart, clearCart, updateQty, removeFromCart, lineKeyOf, formatINR } from "@/lib/cart";
-import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE } from "@/lib/shipping";
+import { FREE_SHIPPING_THRESHOLD, POLICY_LINE, STANDARD_SHIPPING_FEE } from "@/lib/shipping";
 import { calculateGst } from "@/lib/gst";
 
 const FREE_SHIP_THRESHOLD = FREE_SHIPPING_THRESHOLD;
@@ -456,6 +456,8 @@ export default function CheckoutClient({
               Free delivery on orders above ₹5,000. We deliver across India.
             </p>
           )}
+
+          <p className="promo-note">{POLICY_LINE}</p>
 
           {error && <div className="notice-box error" style={{ marginTop: 14 }}>{error}</div>}
 
